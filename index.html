@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#003660">
 <meta name="color-scheme" content="light dark">
-<title>Minerva Priorities · v69</title>
+<title>Minerva Priorities · v70</title>
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1090,7 +1090,7 @@ table.ptab tr.pr.absrow{opacity:.55}table.ptab tr.pr.absrow:hover{opacity:.85}
 <script>document.documentElement.classList.add("spl");setTimeout(function(){var s=document.getElementById("splash");if(s){void s.offsetWidth;s.classList.add("in")}},30)</script>
 <header>
   <div class="wrap bar">
-    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v69</small></div></div>
+    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v70</small></div></div>
     <nav class="tabs" role="tablist">
       <button data-tab="run" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z"/></svg>Run meeting</button>
       <button data-tab="meet" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>All tasks</button>
@@ -2097,7 +2097,8 @@ const pDiscussed=t=>!!M().f[t.id]||seenToday(t)||t.status==="done";
 const absOnly=t=>{const o=ownersOf(t).filter(n=>n&&n!=="Unassigned");return o.length>0&&o.every(n=>attAbsent(todayKey(),n))};
 const pDone=t=>pDiscussed(t)||absOnly(t);
 const isToday=t=>M().added.includes(t.id);
-function pendAll(){const tk=todayKey(),m=M();return D.tasks.filter(t=>!isToday(t)&&(t.start||"")<=tk&&t.status!=="done"&&!waiting(t))}
+/* A task opened or answered in today's meeting stays on today's list, even if its target date was just moved later. */
+function pendAll(){const tk=todayKey(),m=M(),k=m.keep||[];return D.tasks.filter(t=>!isToday(t)&&(t.start||"")<=tk&&t.status!=="done"&&(!waiting(t)||k.includes(t.id)||(m.f[t.id]&&m.f[t.id]!=="done")))}
 function todayAll(){const tk=todayKey();return D.tasks.filter(t=>isToday(t)&&t.status!=="done")}
 const prioSort=(a,b)=>((a.status==="done")-(b.status==="done"))||((isOver(b)?1:0)-(isOver(a)?1:0))||String(a.target||"9999").localeCompare(String(b.target||"9999"))||byName(ownersOf(a)[0],ownersOf(b)[0]);
 function prioTasks(p){const l=pendAll().filter(t=>t.prio===p).sort(prioSort);return [...l.filter(t=>!absOnly(t)),...l.filter(absOnly)]}
@@ -2270,7 +2271,7 @@ function fu(t){
       <span class="push"><span class="hint">Push date:</span>${[["+1d",1],["+3d",3],["+1w",5]].map(([l,k])=>`<button data-act="fb-push" data-n="${k}" data-id="${t.id}">${l}</button>`).join("")}</span></div></div>`}
   </article>`;
 }
-function feedback(id,kind,stay){meetStart();if(S.run)S.run.spot=null;
+function feedback(id,kind,stay){meetStart();if(S.run)S.run.spot=stay?id:null;
   if(!stay&&S.run&&id===curOpen){const rows=[...view.querySelectorAll("table.ptab tr.pr[data-id]")],i=rows.findIndex(r=>r.dataset.id===id);if(i>=0){const nx=rows.slice(i+1).concat(rows.slice(0,i)).find(r=>!r.classList.contains("handled")&&!r.classList.contains("absrow")&&r.dataset.id!==id);S.run.open=nx?nx.dataset.id:id}}
   const t=find(id);if(!t)return;const inp=document.getElementById("fb-"+id), text=inp?inp.value.trim():"";const m=M();const prev=JSON.parse(JSON.stringify(t)), prevO=m.f[id];
   if(kind==="upd"&&!text){toast("Type the feedback first, or choose No change.");inp&&inp.focus();return}
@@ -2395,7 +2396,7 @@ function renderDrawer(){
     <div><label class="lbl" for="d-title">Task</label><input class="inp" id="d-title" value="${esc(t.title)}" placeholder="e.g. Follow up RMA for 2 radios" maxlength="160" style="font-weight:700;font-size:16px"></div>
     ${!E.isNew?`<div><span class="lbl">Updates</span>
       <div class="addu"><textarea class="inp" id="d-newu" rows="2" placeholder="What's the latest? (Ctrl + Enter to add)">${esc(E.newU)}</textarea>
-        <div class="row2"><input class="inp" type="date" id="d-newud" value="${esc(E.newUDate)}" style="width:auto"><button class="btn sm" data-d="addu">${IC.plus}Add update</button><span class="hint">Dated and kept in order, newest first</span></div></div>
+        <div class="row2"><input class="inp" type="date" id="d-newud" value="${esc(E.newUDate)}" style="width:auto"><button class="btn sm" data-d="addu">${IC.plus}Add update</button><span class="hint">${E.carried?"Your update from the card is here. Change the dates or people, then Save.":"Dated and kept in order, newest first"}</span></div></div>
       <div class="tl" style="margin-top:6px">${ups.map(u=>`<div class="u"><time>${esc(fmt(u.date,{day:"numeric",month:"short"}))}</time><p>${esc(u.text)}</p><span class="ux"><button class="x" data-d="editu" data-uid="${u.id}" title="Edit this update">✎</button><button class="x" data-d="delu" data-uid="${u.id}" title="Delete this update">×</button></span></div>`).join("")||`<p class="hint" style="margin:6px 0">No updates yet.</p>`}</div></div>`:""}
     <div><span class="lbl">Priority</span><div class="opts">${[1,2,3,4].map(p=>`<button class="opt p${p}" data-d="prio" data-v="${p}" aria-pressed="${t.prio===p}"><span class="sw"></span>${PRIO[p].s}<small style="color:var(--muted);font-weight:500">· ${PRIO[p].l}</small></button>`).join("")}</div></div>
     <div><span class="lbl">Status</span><div class="opts">${["ns","on"].map(s=>`<button class="opt" data-d="status" data-v="${s}" aria-pressed="${t.status===s}">${STATUS[s]}</button>`).join("")}</div></div>
@@ -2427,7 +2428,11 @@ function saveDrawer(close){
   else{const i=D.tasks.findIndex(x=>x.id===t.id);if(E.newU.trim()){t.updates.push({id:uid(),date:E.newUDate||todayKey(),text:E.newU.trim(),at:new Date().toISOString()});if(t.status==="ns")t.status="on";E.newU=""}D.tasks[i]=t;toast("Saved")}
   t.owners.forEach(o=>{if(!D.staff.some(s=>s.toLowerCase()===o.toLowerCase()))D.staff.push(o)});
   if(t.bdm&&!D.staff.includes(t.bdm))D.staff.push(t.bdm);
-  save();if(close)closeDrawer();render();return true}
+  let nextUp=false;if(E.spot&&S.run&&t.id===E.spot){const added=(t.updates||[]).length>(E.u0||0);
+    if(added&&close){meetStart();M().f[t.id]="upd";S.run.spot=null;nextUp=true}else S.run.spot=t.id}
+  save();if(close)closeDrawer();render();
+  if(nextUp){const ta=document.getElementById("fb-"+t.id);if(ta)ta.value="";let nxt=view.querySelector(".fu:not(.handled) .inp, .pr:not(.handled):not(.absrow) .upd");if(nxt&&nxt.closest("tr.lite"))nxt=upLite(nxt.closest("tr.lite")).querySelector(".upd");if(nxt)nxt.focus({preventScroll:false})}
+  return true}
 drawer.addEventListener("click",e=>{
   const b=e.target.closest("[data-d]");if(!b||!S.edit)return;const E=S.edit,t=E.t,k=b.dataset.d;
   if(k==="close"){closeDrawer();return}
@@ -2441,7 +2446,7 @@ drawer.addEventListener("click",e=>{
   else if(k==="owner"){const n=b.dataset.v,i=t.owners.indexOf(n);if(i>=0)t.owners.splice(i,1);else t.owners.push(n)}
   else if(k==="due"){const n=+b.dataset.n;t.target=n<0?"":n===0?todayKey():addWork(todayKey(),n)}
   else if(k==="addu"){if(!E.newU.trim()){document.getElementById("d-newu").focus();return}const real=find(t.id);t.updates.push({id:uid(),date:E.newUDate||todayKey(),text:E.newU.trim(),at:new Date().toISOString()});if(t.status==="ns")t.status="on";
-    if(real){real.updates=t.updates.slice();real.status=t.status}E.newU="";save();render();toast("Update added")}
+    if(real){real.updates=t.updates.slice();real.status=t.status}E.newU="";if(E.spot&&S.run){S.run.spot=E.spot;const ta=document.getElementById("fb-"+E.spot);if(ta)ta.value=""}save();render();toast("Update added")}
   else if(k==="editu"){const u=t.updates.find(x=>x.id===b.dataset.uid);if(!u)return;
     modal(`<div class="mh"><h2>Edit update</h2></div><div class="mb"><label class="lbl" for="eu-d">Date</label><input class="inp" type="date" id="eu-d" value="${esc(u.date)}"><label class="lbl" for="eu-t">Update</label><textarea class="inp" id="eu-t" rows="4">${esc(u.text)}</textarea></div><div class="mf"><button class="btn ghost" data-m="close">Cancel</button><button class="btn" data-m="ok">Save</button></div>`,ev=>{
       if(!ev.target.closest("[data-m=ok]"))return;const txt=document.getElementById("eu-t").value.trim(),dt=document.getElementById("eu-d").value;if(!txt){toast("The update can't be empty. Use × to delete it.");return}
@@ -2500,7 +2505,10 @@ view.addEventListener("click",e=>{
   const f=e.target.closest("[data-focus]");if(f){S.focus=f.dataset.focus||null;S.anim=true;render();return}
   const sf=e.target.closest("[data-sfocus]");if(sf){S.tab="meet";S.focus=sf.dataset.sfocus;S.quick=sf.dataset.squick||null;S.anim=true;render();window.scrollTo({top:0});return}
   const th=e.target.closest("button[data-theme]");if(th){const v=th.dataset.theme;try{v==="auto"?localStorage.removeItem("minerva-tracker:theme"):localStorage.setItem("minerva-tracker:theme",v)}catch(_){}applyTheme();render();return}
-  const op=e.target.closest("[data-open]");if(op){openTask(op.dataset.open);return}
+  const op=e.target.closest("[data-open]");if(op){const id=op.dataset.open,card=op.closest(".sp-card,tr.pr");
+    if(card&&S.run&&S.edit==null){const ta=document.getElementById("fb-"+id),typed=ta?ta.value.trim():"";S.run.spot=id;S.run.open=id;{const m=M();m.keep=m.keep||[];if(!m.keep.includes(id))m.keep.push(id)}
+      openTask(id,true);if(S.edit){S.edit.spot=id;S.edit.u0=(S.edit.t.updates||[]).length;if(typed){S.edit.newU=typed;S.edit.carried=true;renderDrawer()}}return}
+    openTask(id);return}
   const b=e.target.closest("[data-act]");
   if(b){const id=b.dataset.id;switch(b.dataset.act){
     case "done":markDone(id);break;
@@ -2569,9 +2577,11 @@ document.addEventListener("keydown",e=>{if((e.key!=="ArrowDown"&&e.key!=="ArrowU
 view.addEventListener("click",e=>{const l=e.target.closest(".dpick");if(!l)return;const i=l.querySelector("input[type=date]");if(i&&i.showPicker){e.preventDefault();try{i.showPicker()}catch(_){i.focus()}}});
 view.addEventListener("focusout",e=>{const ft=e.target;if(ft&&ft.dataset&&(ft.dataset.tpf!=null||/^tpp-/.test(ft.id||""))){const i=ft.id.replace(/^tp[fp]-/,""),tt=document.getElementById("tp-"+i),box=ft.closest(".radd");
     if(tt&&tt.value.trim()&&!(e.relatedTarget&&box&&box.contains(e.relatedTarget)))setTimeout(()=>{const x=document.getElementById("tp-"+i);if(x&&x.value.trim()&&!(document.activeElement&&box&&box.contains(document.activeElement)))addForPerson(i,true)},0);return}});
+let lastDown=null;document.addEventListener("pointerdown",e=>{lastDown=e.target},true);
 view.addEventListener("focusout",e=>{const t=e.target;if(!t||!t.id||!t.value||!t.value.trim())return;
   const isU=t.id.startsWith("fb-"),isP=t.id.startsWith("tp-");if(!isU&&!isP)return;
-  const box=isP?t.closest(".radd"):t.closest(".savew,tr,.fu,.rperson");if(e.relatedTarget&&box&&box.contains(e.relatedTarget))return;
+  const box=isP?t.closest(".radd"):t.closest(".sp-card,.savew,tr,.fu,.rperson");if(e.relatedTarget&&box&&box.contains(e.relatedTarget))return;
+  if(isU&&lastDown&&lastDown.closest&&lastDown.closest("[data-open]")&&box&&box.contains(lastDown))return;
   setTimeout(()=>{const x=document.getElementById(t.id);if(!x||!x.value.trim())return;if(isU)feedback(t.id.slice(3),"upd",true);else addForPerson(t.id.slice(3),true)},0)});
 view.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="deptForm"){const x=document.getElementById("deptName"),n=x.value.replace(/\s+/g," ").trim();if(!n){x.focus();return}
