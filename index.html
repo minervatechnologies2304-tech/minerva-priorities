@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#003660">
 <meta name="color-scheme" content="light dark">
-<title>Minerva Priorities · v71</title>
+<title>Minerva Priorities · v72</title>
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -472,6 +472,7 @@ td.awc .awchip{display:flex;margin-bottom:4px;flex-direction:column;align-items:
 .hol{font-size:10.5px;color:var(--bad);font-weight:600}
 .awdot{color:#E19A1C;font-size:10px;vertical-align:2px}
 .runby{display:inline-flex;align-items:center}
+.pq.on:hover{transform:none}
 .pqbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .pq{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;box-shadow:inset 4px 0 0 var(--qc)}
 .pq:hover{border-color:var(--qc)}.pq.on{border-color:var(--qc);box-shadow:inset 4px 0 0 var(--qc),0 0 0 2px var(--qc)}
@@ -1100,7 +1101,7 @@ table.ptab tr.pr.absrow{opacity:.55}table.ptab tr.pr.absrow:hover{opacity:.85}
 <script>document.documentElement.classList.add("spl");setTimeout(function(){var s=document.getElementById("splash");if(s){void s.offsetWidth;s.classList.add("in")}},30)</script>
 <header>
   <div class="wrap bar">
-    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v71</small></div></div>
+    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v72</small></div></div>
     <nav class="tabs" role="tablist">
       <button data-tab="run" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z"/></svg>Run meeting</button>
       <button data-tab="meet" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>All tasks</button>
@@ -1690,12 +1691,20 @@ function pagePins(old){let n=0;view.querySelectorAll(".cas").forEach(r=>{if(old.
     const hasRows=c.querySelector(".cas");if(c.classList.contains("cas"))continue;
     if((hasRows||d<2)&&PBOX.test(c.tagName)&&c.children.length&&c.children.length<=14&&d<4){walk(c,d+1);continue}
     if(hasRows)continue;c.classList.add("pgin");c.style.setProperty("--pi",Math.min(n++,6))}};walk(view,0)}
+function keepPlace(){const ph=view.querySelector(".phead");let y;
+  if(ph){const st=parseFloat(getComputedStyle(ph).top)||0,p0=ph.style.position;ph.style.position="static";y=ph.getBoundingClientRect().top+scrollY-st;ph.style.position=p0}
+  else{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh"))||60;y=view.getBoundingClientRect().top+scrollY-hh-12}
+  const cap=Math.max(0,Math.round(y));if(scrollY>cap)window.scrollTo({top:cap,behavior:"instant"})}
+/* the spare height kept to stop a jump is let go as soon as you scroll back up */
+addEventListener("scroll",()=>{if(!view.style.minHeight)return;const vt=view.getBoundingClientRect().top;let b=0;for(const c of view.children){const r=c.getBoundingClientRect();if(r.bottom>b)b=r.bottom}if(innerHeight<=b+2)view.style.minHeight=""},{passive:true});
 function renderNow(){
   if(S.anim)S.fullRows=new Set();const pold=S.anim?pageSnap():null;
   const anim=!RM(),pageChange=S.anim,old=anim&&!pageChange?snapView():null,nums=anim&&!pageChange?snapNums():{m:new Map()},segs=snapSegs();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===S.tab)));placeTabPill(false);
   const a=document.activeElement,aid=a&&view.contains(a)&&a.id?a.id:null;let s0=null,s1=null;try{if(aid){s0=a.selectionStart;s1=a.selectionEnd}}catch(e){}
+  const vh0=view.offsetHeight,sy0=scrollY,vt0=view.getBoundingClientRect().top+sy0;view.style.minHeight=vh0+"px";
   view.innerHTML=S.tab==="run"?renderRun():S.tab==="meet"?renderMeet():S.tab==="away"?renderAway():S.tab==="att"?renderAtt():S.tab==="board"?renderBoard():S.tab==="sum"?renderSum():S.tab==="done"?renderDone():renderSet();
+  {const need=Math.ceil(sy0+innerHeight-vt0);view.style.minHeight="";const nat=view.offsetHeight;view.style.minHeight=need>nat?Math.min(need,vh0)+"px":"";if(scrollY!==sy0)window.scrollTo({top:sy0,behavior:"instant"})}
   const pos=pagePos();
   if(S.anim){const dir=lastPos==null||pos===lastPos?0:(pos>lastPos?1:-1);view.style.setProperty("--dx",dir*36+"px");view.style.setProperty("--dy",dir?"0px":"8px");
     view.classList.remove("enter");void view.offsetWidth;
@@ -1949,7 +1958,7 @@ document.addEventListener("click",e=>{if(S.tab!=="att"||!view.contains(e.target)
   if(attClick(e)){render();return}
   const dn=e.target.closest("[data-atday]");if(dn){const v=+dn.dataset.atday;if(v===0)S.attDay=todayKey();else{const d=dateOf(S.attDay||todayKey());do{d.setDate(d.getDate()+v)}while(!isWork(d));S.attDay=key(d)}const m=dateOf(S.attDay),n=new Date();S.attM=(m.getFullYear()-n.getFullYear())*12+m.getMonth()-n.getMonth();S.anim=true;render();return}
   const mm=e.target.closest("[data-atm]");if(mm){const v=+mm.dataset.atm;S.attM=v===0?0:(S.attM||0)+v;S.anim=true;render();return}
-  const g=e.target.closest("[data-atgo]");if(g){S.attDay=g.dataset.atgo;render();window.scrollTo({top:0});return}});
+  const g=e.target.closest("[data-atgo]");if(g){S.attDay=g.dataset.atgo;render();keepPlace();return}});
 view.addEventListener("change",e=>{if(S.tab==="att"&&attNote(e))render()});
 
 /* ================= one-click urgent email ================= */
@@ -2525,9 +2534,9 @@ document.addEventListener("fullscreenchange",()=>setTimeout(()=>placeTabPill(tru
 document.getElementById("presentBtn").setAttribute("aria-pressed",String(document.documentElement.classList.contains("present")));
 view.addEventListener("input",e=>{const id=e.target.id;if(id==="gurl"){window.__gurlDraft=e.target.value;return}if(id==="q"){S.q=e.target.value;render()}else if(id==="dq"){S.doneQ=e.target.value;render()}});
 view.addEventListener("click",e=>{
-  const stg=e.target.closest("[data-stage]");if(stg){S.run.stage=stg.dataset.stage;S.run.person=null;S.anim=true;render();window.scrollTo({top:0});setTimeout(()=>{const x=view.querySelector(".fu:not(.handled) .inp")||document.getElementById("na-title");x&&x.focus({preventScroll:true})},50);return}
-  const rq=e.target.closest("[data-rprio]");if(rq){S.run.pq=+rq.dataset.rprio;S.anim=true;render();window.scrollTo({top:0});return}
-  const rp=e.target.closest("[data-rperson]");if(rp){S.run.person=rp.dataset.rperson;S.anim=true;render();window.scrollTo({top:0});setTimeout(()=>{const x=view.querySelector(".fu:not(.handled) .inp")||document.getElementById("na-title");x&&x.focus({preventScroll:true})},50);return}
+  const stg=e.target.closest("[data-stage]");if(stg){S.run.stage=stg.dataset.stage;S.run.person=null;S.anim=true;render();keepPlace();setTimeout(()=>{const x=view.querySelector(".fu:not(.handled) .inp")||document.getElementById("na-title");x&&x.focus({preventScroll:true})},50);return}
+  const rq=e.target.closest("[data-rprio]");if(rq){S.run.pq=+rq.dataset.rprio;S.anim=true;render();keepPlace();return}
+  const rp=e.target.closest("[data-rperson]");if(rp){S.run.person=rp.dataset.rperson;S.anim=true;render();keepPlace();setTimeout(()=>{const x=view.querySelector(".fu:not(.handled) .inp")||document.getElementById("na-title");x&&x.focus({preventScroll:true})},50);return}
   const np=e.target.closest("[data-np]");if(np){S.run.np=+np.dataset.np;const nd={1:0,2:3,3:1,4:5}[S.run.np];S.run.nd=nd;render();const x=document.getElementById("na-title");x&&x.focus();return}
   const ndb=e.target.closest("[data-nd]");if(ndb){S.run.nd=+ndb.dataset.nd;render();const x=document.getElementById("na-title");x&&x.focus();return}
   const kq=e.target.closest("[data-quick]");if(kq){S.quick=kq.dataset.quick||null;render();return}
@@ -2553,7 +2562,7 @@ view.addEventListener("click",e=>{
     case "fb-undo":{const m=M();delete m.f[id];if(S.run){S.run.spot=id;S.run.open=id}const t=find(id);if(t&&t.status==="done"&&t.doneAt===todayKey()){t.status="on";delete t.doneAt}save();render();break}
     case "fb-push":{const t=find(id);if(t){const was=t.target;t.target=addWork(todayKey(),+b.dataset.n);save();render();toast("Target moved to "+fmt(t.target,{weekday:"short",day:"numeric",month:"short"}),()=>{t.target=was})}break}
     case "runby":{S.run.by=b.dataset.v;try{localStorage.setItem("minerva-tracker:runby",S.run.by)}catch(_){}if(S.run.stage==="today"&&S.run.by==="prio")S.run.stage="follow";S.anim=true;render();break}
-    case "pnext":case "pprev":{S.run.spot=null;S.run.open=null;S.run.pq=Math.min(4,Math.max(1,(S.run.pq||1)+(b.dataset.act==="pnext"?1:-1)));S.anim=true;render();window.scrollTo({top:0});break}
+    case "pnext":case "pprev":{S.run.spot=null;S.run.open=null;S.run.pq=Math.min(4,Math.max(1,(S.run.pq||1)+(b.dataset.act==="pnext"?1:-1)));S.anim=true;render();keepPlace();break}
     case "pown":openOwners(id);break;
     case "attopen":openAttModal();break;
     case "tpadd":addForPerson(b.dataset.i);break;
@@ -2565,7 +2574,7 @@ view.addEventListener("click",e=>{
       if(j>=0)m.skip.splice(j,1);else m.skip.push(k);save();render();if(j<0){const r2=nxn&&view.querySelector(`.rperson[data-person="${CSS.escape(nxn)}"] [data-tp]`);if(r2){r2.focus({preventScroll:true});r2.closest(".rperson").scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"})}toast(b.dataset.person+" moved to the end")}break}
     case "tpnone":{meetStart();const m=M(),k="none:"+b.dataset.person,j=m.skip.indexOf(k);if(j>=0)m.skip.splice(j,1);else m.skip.push(k);save();render();if(j<0){const nx=view.querySelector(".rperson:not(.asked) [data-tp]");nx&&nx.focus({preventScroll:false})}break}
     case "tdel":{const t=find(id);if(!t)break;const m=M(),i=D.tasks.indexOf(t);D.tasks.splice(i,1);m.added=m.added.filter(z=>z!==id);bury(id);save();render();toast("Removed",()=>{D.tasks.splice(i,0,t);M().added.push(id);unbury(id)});break}
-    case "rnext":case "rprev":{const people=S.run.stage==="follow"?followPeople():todayPeople();const i=people.indexOf(S.run.person);const j=b.dataset.act==="rnext"?i+1:i-1;if(people[j]){S.run.person=people[j];S.anim=true;render();window.scrollTo({top:0});setTimeout(()=>{const x=view.querySelector(".fu:not(.handled) .inp")||document.getElementById("na-title");x&&x.focus({preventScroll:true})},50)}break}
+    case "rnext":case "rprev":{const people=S.run.stage==="follow"?followPeople():todayPeople();const i=people.indexOf(S.run.person);const j=b.dataset.act==="rnext"?i+1:i-1;if(people[j]){S.run.person=people[j];S.anim=true;render();keepPlace();setTimeout(()=>{const x=view.querySelector(".fu:not(.handled) .inp")||document.getElementById("na-title");x&&x.focus({preventScroll:true})},50)}break}
     case "adjourn":{adjourn();break}
     case "unadjourn":{unadjourn();break}
     case "rskip":{const m=M(),k=S.run.stage+":"+S.run.person,i=m.skip.indexOf(k);if(i>=0)m.skip.splice(i,1);else m.skip.push(k);save();if(i<0&&S.run.stage==="follow"){const people=followPeople();const j=people.indexOf(S.run.person);if(people[j+1])S.run.person=people[j+1]}render();break}
@@ -2578,7 +2587,7 @@ view.addEventListener("click",e=>{
     case "qucancel":S.quickU=null;render();break;
     case "new":openTask(null);break;
     case "goimport":S.tab="set";S.anim=true;render();break;
-    case "fprev":case "fnext":{const ppl=[...new Set(open().flatMap(ownersOf))].sort(byName);const i=ppl.indexOf(S.focus);const j=b.dataset.act==="fnext"?i+1:i-1;if(ppl[j]){S.focus=ppl[j];S.anim=true;render();window.scrollTo({top:0,behavior:"smooth"})}break}
+    case "fprev":case "fnext":{const ppl=[...new Set(open().flatMap(ownersOf))].sort(byName);const i=ppl.indexOf(S.focus);const j=b.dataset.act==="fnext"?i+1:i-1;if(ppl[j]){S.focus=ppl[j];S.anim=true;render();keepPlace()}break}
     case "reopen":{const t=find(id);if(t){t.status="on";t.reopenAt=new Date().toISOString();delete t.doneAt;delete t.doneHow;save();render();toast("“"+t.title+"” is back on the list")}break}
     case "xlsx":exportExcel();break;
     case "print":S.tab="meet";render();setTimeout(()=>window.print(),100);break;
