@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#003660">
 <meta name="color-scheme" content="light dark">
-<title>Minerva Priorities · v70</title>
+<title>Minerva Priorities · v71</title>
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -913,6 +913,16 @@ html.present .rph b{font-size:1.15em}html.present .ritem .ce.ct,html.present .ra
 .sp-own .oc{display:inline-flex;align-items:center;gap:10px}.sp-own .av{width:38px;height:38px;font-size:.7em}
 .sp-disc{color:var(--ok);font-weight:600;font-size:.9em}
 .sp-ctl{display:flex;gap:8px;flex-shrink:0;align-items:center}
+.sp-ctl .icon.on{background:var(--accent);color:#fff}
+.sp-edit{margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 60%,transparent);display:grid;gap:14px}
+.sp-eg .sp-lbl{display:block;margin-bottom:6px}
+.sp-erow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sp-erow .inp[type=date]{width:auto}
+.sp-q{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:inherit}
+.sp-q.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface));font-weight:600}
+.sp-edit .fpick.inp{display:flex;max-width:420px}
+.sp-addrow{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px}
+.sp-add{font-size:15px;padding:10px 18px}
 .sp-b{--c:var(--ok);display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.78em;font-weight:600;padding:7px 14px;border-radius:10px;cursor:pointer;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 42%,transparent);transition:background-color .15s ease,color .15s ease,border-color .15s ease}
 .sp-b svg{width:14px;height:14px}
 .sp-b:hover{background:var(--c);border-color:var(--c);color:#fff}.sp-b:active{transform:scale(.97)}
@@ -1090,7 +1100,7 @@ table.ptab tr.pr.absrow{opacity:.55}table.ptab tr.pr.absrow:hover{opacity:.85}
 <script>document.documentElement.classList.add("spl");setTimeout(function(){var s=document.getElementById("splash");if(s){void s.offsetWidth;s.classList.add("in")}},30)</script>
 <header>
   <div class="wrap bar">
-    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v70</small></div></div>
+    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v71</small></div></div>
     <nav class="tabs" role="tablist">
       <button data-tab="run" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z"/></svg>Run meeting</button>
       <button data-tab="meet" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>All tasks</button>
@@ -1384,9 +1394,10 @@ document.addEventListener("mousedown",e=>{const b=e.target.closest&&e.target.clo
 const fchipH=n=>`<span class="fchip">${esc(n)}<button type="button" class="fx" data-fx="${esc(n)}" tabindex="-1" title="Remove ${esc(n)}">×</button></span>`;
 function fpickH(cls,vals,attrs,inAttrs,ph){return `<span class="fpick ${cls}${vals.length?" has on":""}" data-vals="${esc(vals.join(", "))}" ${attrs}>${vals.map(fchipH).join("")}<input class="fpin" list="dl-from" placeholder="${vals.length?"+ add":ph}" autocomplete="off" ${inAttrs}></span>`}
 const fpVals=w=>String(w&&w.dataset.vals||"").split(/\s*,\s*/).filter(Boolean);
-function fpExclude(w){if(w.dataset.tpf!=null)return [w.dataset.tpf];if(w.dataset.tid){const t=find(w.dataset.tid);return t?ownersOf(t):[]}if(w.id==="d-from"&&S.edit)return S.edit.t.owners||[];return []}
+function fpExclude(w){if(w.dataset.tpf!=null)return [w.dataset.tpf];if(w.dataset.spd){const d=S.run&&S.run.drafts&&S.run.drafts[w.dataset.spd];return d?d.owners:[]}if(w.dataset.tid){const t=find(w.dataset.tid);return t?ownersOf(t):[]}if(w.id==="d-from"&&S.edit)return S.edit.t.owners||[];return []}
 function fpSet(w,vals,msg){w.dataset.vals=vals.join(", ");w.classList.toggle("has",!!vals.length);w.classList.toggle("on",!!vals.length);w.querySelectorAll(".fchip").forEach(c=>c.remove());const inp=w.querySelector(".fpin");inp.insertAdjacentHTML("beforebegin",vals.map(fchipH).join(""));inp.placeholder=vals.length?"+ add":(w.dataset.ph||"Needed from…");
   if(w.dataset.tpf!=null){S.fd=S.fd||{};S.fd[w.dataset.tpf]=vals.slice()}
+  if(w.dataset.spd){const d=S.run&&S.run.drafts&&S.run.drafts[w.dataset.spd];if(d){d.from=vals.slice();const c=w.closest(".sp-card"),r=c&&c.querySelector(".sp-addrow");if(r&&!r.querySelector(".hint"))r.insertAdjacentHTML("afterbegin",'<span class="hint">Changes not saved yet</span>')}}
   if(w.dataset.tid){const t=find(w.dataset.tid);if(t){if(vals.length)t.from=vals.join(", ");else delete t.from;D.seen[t.id]=todayKey();save();const id=w.id,had=document.activeElement===inp;render();if(had)setTimeout(()=>{const x=document.getElementById(id);x&&x.querySelector(".fpin").focus()},0);if(msg)toast(msg)}}}
 function fpAdd(w,raw){const inp=w.querySelector(".fpin");const r=resolveFroms(raw,fpExclude(w));inp.value="";if(!r){fromSuggest(inp);return false}const vals=fpVals(w);r.split(", ").forEach(n=>{if(!vals.some(v=>v.toLowerCase()===n.toLowerCase()))vals.push(n)});fpSet(w,vals,"Needed from "+vals.join(", "));fromSuggest(inp);return true}
 function fpDel(w,n){fpSet(w,fpVals(w).filter(v=>v!==n),"Needed from "+(fpVals(w).filter(v=>v!==n).join(", ")||"no one"))}
@@ -2104,19 +2115,37 @@ const prioSort=(a,b)=>((a.status==="done")-(b.status==="done"))||((isOver(b)?1:0
 function prioTasks(p){const l=pendAll().filter(t=>t.prio===p).sort(prioSort);return [...l.filter(t=>!absOnly(t)),...l.filter(absOnly)]}
 const isPres=()=>document.documentElement.classList.contains("present");
 let lastSpot=null;
+/* Meeting card drafts: nothing is saved while you type or edit on a card. The Add button saves it all and moves on. */
+function spDraft(id){const t=find(id);if(!t)return null;S.run.drafts=S.run.drafts||{};return S.run.drafts[id]||(S.run.drafts[id]={id,text:"",open:false,target:t.target||"",from:fromsOf(t),owners:(t.owners||[]).slice(),prio:t.prio})}
+function spDirty(d){const t=d&&find(d.id);if(!t)return false;return (d.target||"")!==(t.target||"")||d.from.join(", ")!==fromsOf(t).join(", ")||JSON.stringify(d.owners)!==JSON.stringify(t.owners||[])||d.prio!==t.prio}
+function spApply(id){const d=S.run&&S.run.drafts&&S.run.drafts[id],t=find(id);if(!d||!t)return false;const ch=spDirty(d);
+  if(ch){t.target=d.target||"";if(d.from.length)t.from=d.from.join(", ");else delete t.from;if(d.owners.length)t.owners=d.owners.slice();t.prio=d.prio;const m=M();m.keep=m.keep||[];if(!m.keep.includes(id))m.keep.push(id)}
+  delete S.run.drafts[id];return ch}
+function spCommit(id){const t=find(id);if(!t)return;const ta=document.getElementById("fb-"+id),d=S.run.drafts&&S.run.drafts[id];
+  const text=(ta?ta.value:(d&&d.text)||"").trim();meetStart();const m=M(),prev=JSON.parse(JSON.stringify(t)),prevO=m.f[id];
+  const ch=spApply(id);if(text)addUpdate(id,text);
+  if(text||ch)m.f[id]="upd";else{D.seen[id]=todayKey();m.f[id]="same"}
+  S.run.spot=null;save();render();const nx=view.querySelector(".sp-card .sp-in");if(nx)nx.focus({preventScroll:false});
+  toast(text||ch?"Saved":"No change",()=>{Object.assign(t,prev);if(prevO)m.f[id]=prevO;else delete m.f[id]})}
+function spEditHtml(t,d){const staff=[...depts(),...[...new Set([...D.staff,...d.owners])].filter(n=>n&&n!=="Unassigned"&&!isDept(n)).sort(byName)];
+  return `<div class="sp-edit"><div class="sp-eg"><span class="sp-lbl">Target date</span><div class="sp-erow"><input class="inp" type="date" id="spt-${t.id}" value="${esc(d.target)}">${[["Today",0],["+1 day",1],["+3 days",3],["+1 week",5],["Clear",-1]].map(([l,n])=>`<button type="button" class="sp-q" data-act="spdue" data-id="${t.id}" data-n="${n}">${l}</button>`).join("")}</div></div>
+    <div class="sp-eg"><span class="sp-lbl">Needed from</span>${fpickH("inp",d.from,`id="spf-${t.id}" data-spd="${t.id}" data-ph="No one yet: pick a name"`,"","No one yet: pick a name")}${fromDL("dl-from")}</div>
+    <div class="sp-eg"><span class="sp-lbl">Responsible</span><div class="sp-erow">${staff.map(n=>`<button type="button" class="sp-q${d.owners.includes(n)?" on":""}" data-act="spown" data-id="${t.id}" data-v="${esc(n)}">${av(n)}${esc(n)}${d.owners.includes(n)?" ✓":""}</button>`).join("")}</div></div>
+    <div class="sp-eg"><span class="sp-lbl">Priority</span><div class="sp-erow">${[1,2,3,4].map(q=>`<button type="button" class="sp-q${d.prio===q?" on":""}" data-act="spprio" data-id="${t.id}" data-v="${q}">${PRIO[q].s}</button>`).join("")}<button type="button" class="link xs" data-open="${t.id}" style="margin-left:auto">More fields…</button></div></div></div>`}
 function spotHtml(list,p){
   const m=M();let cur=list.find(t=>t.id===S.run.spot)||list.find(t=>!pDone(t));
   const ix=cur?list.indexOf(cur):-1,anim=cur&&cur.id!==lastSpot;lastSpot=cur?cur.id:null;
   const dots=`<div class="sp-dots">${list.map((t,i)=>`<button type="button" data-act="spot" data-id="${t.id}" class="${t===cur?"c":pDiscussed(t)?"d":""}" title="${esc(t.title)}"></button>`).join("")}<span>${cur?`Task ${ix+1} of ${list.length}`:`All ${list.length} dealt with`}</span></div>`;
   let card;
-  if(cur){const t=cur,o=m.f[t.id],done=t.status==="done",u=lastUpdate(t),d=dueInfo(t),disc=pDiscussed(t);
+  if(cur){const t=cur,o=m.f[t.id],done=t.status==="done",u=lastUpdate(t),d=dueInfo(t),disc=pDiscussed(t),dr=spDraft(t.id);
     const meta=[t.partner&&(t.partner+(t.endUser?" → "+t.endUser:"")),!t.partner&&t.endUser,t.country].filter(Boolean).join(" · ");
     card=`<div class="sp-card pr${disc?" handled":""}${anim?" in":""}" data-id="${t.id}"><div class="sp-top"><div style="flex:1;min-width:0">
       <div class="sp-title">${esc(t.title)}</div>${meta?`<div class="sp-sub">${esc(meta)}</div>`:""}
       <div class="sp-meta"><span class="sp-own">${ownersOf(t).map(x=>`<span class="oc">${av(x)}${esc(x)}</span>`).join("")}</span>${done?`<span class="spill done">Completed</span>`:`<span class="spill ${t.status}">${STATUS[t.status]||""}</span>`}${t.target?`<span class="due ${d.c}">${esc(d.l)}</span>`:""}${disc?`<span class="sp-disc">✓ ${done?"Completed":o==="upd"?"Updated":o==="same"?"No change":"Discussed"}${o?` <button type="button" class="link xs" data-act="fb-undo" data-id="${t.id}">undo</button>`:""}</span>`:""}</div></div>
-      <div class="sp-ctl">${done?"":`<button type="button" class="sp-b nu" data-act="fb-same" data-id="${t.id}" title="Nothing new (or Enter on an empty box)">✓ No update</button><button type="button" class="sp-b md" data-act="fb-done" data-id="${t.id}">${IC.check}Mark done</button>`}<button type="button" class="icon" data-open="${t.id}" title="Open the full task">${IC.note}</button></div></div>
+      <div class="sp-ctl">${done?"":`<button type="button" class="sp-b nu" data-act="fb-same" data-id="${t.id}" title="Nothing new (or Enter on an empty box)">✓ No update</button><button type="button" class="sp-b md" data-act="fb-done" data-id="${t.id}">${IC.check}Mark done</button>`}<button type="button" class="icon${dr.open?" on":""}" data-act="spedit" data-id="${t.id}" title="Edit target date, needed from, responsible and priority (saved when you click Add)">${IC.note}</button></div></div>
       <div class="sp-cols"><div><div class="sp-lbl">Latest update${u?" · "+esc(u.date===todayKey()?"Today":fmt(u.date,{weekday:"short",day:"numeric",month:"short"})):""}</div>${u?`<div class="sp-last">${esc(u.text)}</div>${(()=>{const e=(t.updates||[]).slice().sort((a,b)=>(b.date+(b.at||"")).localeCompare(a.date+(a.at||""))).slice(1,3);return e.length?`<div class="sp-hist">${e.map(x=>`<div><time>${esc(fmt(x.date,{day:"numeric",month:"short"}))}</time>${esc(x.text)}</div>`).join("")}${(t.updates||[]).length>3?`<button type="button" class="link xs" data-open="${t.id}">+${t.updates.length-3} earlier</button>`:""}</div>`:""})()}`:`<div class="sp-last none">No updates yet</div>`}</div>
-      <div><div class="sp-lbl">Today's update</div>${done?`<div class="sp-last none">Completed</div>`:`<div class="savew"><textarea class="ce upd grow sp-in" rows="3" id="fb-${t.id}" placeholder="Type the update, then Enter. Empty Enter = no update." autocomplete="off"></textarea></div>`}</div></div></div>`;
+      <div><div class="sp-lbl">Today's update</div>${done?`<div class="sp-last none">Completed</div>`:`<div class="savew"><textarea class="ce upd grow sp-in" rows="3" id="fb-${t.id}" placeholder="Type the update. Nothing is saved until you click Add." autocomplete="off">${esc(dr.text)}</textarea></div>`}</div></div>
+      ${done?"":`${dr.open?spEditHtml(t,dr):""}<div class="sp-addrow">${spDirty(dr)?`<span class="hint">Changes not saved yet</span>`:""}<button type="button" class="btn sp-add" data-act="spadd" data-id="${t.id}">${IC.plus}Add &amp; next task</button></div>`}</div>`;
   }else card=`<div class="sp-card sp-fin${anim!==false?"":""}"><div class="sp-title">All ${list.length} dealt with in ${esc(PRIO[p].s)} ✓</div><p class="sp-sub">Move on with the Next button, or click a task below to go back to it.</p></div>`;
   const rest=list.filter(t=>t!==cur);
   const rows=rest.length?`<div class="sp-lbl sp-nl">${cur?"Up next":"Tasks"}</div><div class="sp-next">${rest.sort((a,b)=>pDiscussed(a)-pDiscussed(b)).map(t=>{const dn=pDiscussed(t),d=dueInfo(t);return `<button type="button" class="sp-row${dn?" done":""}" data-act="spot" data-id="${t.id}">${dn?'<span class="ck">✓</span>':'<span class="dot"></span>'}<span class="t">${esc(t.title)}</span><span class="o">${ownersOf(t).map(x=>av(x)+esc(x)).join(" ")}</span><span class="du">${dn?"Discussed":t.target?esc(d.l):""}</span></button>`}).join("")}</div>`:"";
@@ -2275,6 +2304,7 @@ function feedback(id,kind,stay){meetStart();if(S.run)S.run.spot=stay?id:null;
   if(!stay&&S.run&&id===curOpen){const rows=[...view.querySelectorAll("table.ptab tr.pr[data-id]")],i=rows.findIndex(r=>r.dataset.id===id);if(i>=0){const nx=rows.slice(i+1).concat(rows.slice(0,i)).find(r=>!r.classList.contains("handled")&&!r.classList.contains("absrow")&&r.dataset.id!==id);S.run.open=nx?nx.dataset.id:id}}
   const t=find(id);if(!t)return;const inp=document.getElementById("fb-"+id), text=inp?inp.value.trim():"";const m=M();const prev=JSON.parse(JSON.stringify(t)), prevO=m.f[id];
   if(kind==="upd"&&!text){toast("Type the feedback first, or choose No change.");inp&&inp.focus();return}
+  if(spApply(id)&&kind==="same")kind="upd";
   if(text)addUpdate(id,text);
   if(kind==="done"){t.status="done";t.doneAt=todayKey();t.doneTs=new Date().toISOString();t.doneHow="completed";celebrate()}
   else if(kind==="wait"){t.status="wait"}
@@ -2514,6 +2544,11 @@ view.addEventListener("click",e=>{
     case "done":markDone(id);break;
     case "mail":{const t=find(id);if(t)mailTask(t);break}
     case "spot":S.run.spot=id;S.run.open=id;render();{const lr=view.querySelector(`tr.lite[data-id="${id}"]`);if(lr)upLite(lr);const x=document.getElementById("fb-"+id);x&&x.focus({preventScroll:true})}break;
+    case "spedit":{const d=spDraft(id);if(!d)break;d.open=!d.open;S.run.spot=id;render();if(d.open){const x=document.getElementById("spt-"+id);x&&x.focus({preventScroll:true})}break}
+    case "spdue":{const d=spDraft(id),n=+b.dataset.n;d.target=n<0?"":n===0?todayKey():addWork(todayKey(),n);S.run.spot=id;render();break}
+    case "spown":{const d=spDraft(id),n=b.dataset.v,i=d.owners.indexOf(n);if(i>=0){if(d.owners.length>1)d.owners.splice(i,1);else toast("Someone has to be responsible")}else d.owners.push(n);S.run.spot=id;render();break}
+    case "spprio":{const d=spDraft(id);d.prio=+b.dataset.v;S.run.spot=id;render();break}
+    case "spadd":spCommit(id);break;
     case "fb-upd":feedback(id,"upd");break;case "fb-done":feedback(id,"done");break;case "fb-wait":feedback(id,"wait");break;case "fb-same":feedback(id,"same");break;
     case "fb-undo":{const m=M();delete m.f[id];if(S.run){S.run.spot=id;S.run.open=id}const t=find(id);if(t&&t.status==="done"&&t.doneAt===todayKey()){t.status="on";delete t.doneAt}save();render();break}
     case "fb-push":{const t=find(id);if(t){const was=t.target;t.target=addWork(todayKey(),+b.dataset.n);save();render();toast("Target moved to "+fmt(t.target,{weekday:"short",day:"numeric",month:"short"}),()=>{t.target=was})}break}
@@ -2566,6 +2601,7 @@ view.addEventListener("keydown",e=>{
     if(e.key==="Enter"){e.preventDefault();const tt=document.getElementById("tp-"+i);if(tt&&!tt.value.trim()){tt.focus();toast("Type the priority first");return}addForPerson(i);return}
     if(e.key==="Escape"){e.target.value="";document.getElementById("tp-"+i)?.focus();return}}
   if(e.key==="Enter"&&!e.shiftKey&&e.target.matches&&e.target.matches("textarea.ce.ct")){e.preventDefault();e.target.blur();return}
+  if(e.target.id&&e.target.id.startsWith("fb-")&&e.key==="Enter"&&!e.shiftKey&&e.target.closest(".sp-card")){e.preventDefault();spCommit(e.target.id.slice(3));return}
   if(e.target.id&&e.target.id.startsWith("fb-")&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();const id=e.target.id.slice(3);feedback(id,e.target.value.trim()?"upd":"same");return}
   if(e.target.id&&e.target.id.startsWith("qu-")){if(e.key==="Enter"){e.preventDefault();view.querySelector(`[data-act=qusave][data-id="${e.target.id.slice(3)}"]`).click()}else if(e.key==="Escape"){S.quickU=null;render()}return}
   if(e.key==="Enter"&&e.target.classList.contains("row"))openTask(e.target.dataset.id);
@@ -2577,9 +2613,12 @@ document.addEventListener("keydown",e=>{if((e.key!=="ArrowDown"&&e.key!=="ArrowU
 view.addEventListener("click",e=>{const l=e.target.closest(".dpick");if(!l)return;const i=l.querySelector("input[type=date]");if(i&&i.showPicker){e.preventDefault();try{i.showPicker()}catch(_){i.focus()}}});
 view.addEventListener("focusout",e=>{const ft=e.target;if(ft&&ft.dataset&&(ft.dataset.tpf!=null||/^tpp-/.test(ft.id||""))){const i=ft.id.replace(/^tp[fp]-/,""),tt=document.getElementById("tp-"+i),box=ft.closest(".radd");
     if(tt&&tt.value.trim()&&!(e.relatedTarget&&box&&box.contains(e.relatedTarget)))setTimeout(()=>{const x=document.getElementById("tp-"+i);if(x&&x.value.trim()&&!(document.activeElement&&box&&box.contains(document.activeElement)))addForPerson(i,true)},0);return}});
+view.addEventListener("input",e=>{const x=e.target;if(!x||!x.id||!S.run)return;
+  if(x.id.startsWith("fb-")&&x.closest(".sp-card")){const d=spDraft(x.id.slice(3));if(d)d.text=x.value}
+  else if(x.id.startsWith("spt-")){const d=spDraft(x.id.slice(4));if(d){d.target=x.value;const c=x.closest(".sp-card"),r=c&&c.querySelector(".sp-addrow");if(r&&!r.querySelector(".hint"))r.insertAdjacentHTML("afterbegin",'<span class="hint">Changes not saved yet</span>')}}});
 let lastDown=null;document.addEventListener("pointerdown",e=>{lastDown=e.target},true);
 view.addEventListener("focusout",e=>{const t=e.target;if(!t||!t.id||!t.value||!t.value.trim())return;
-  const isU=t.id.startsWith("fb-"),isP=t.id.startsWith("tp-");if(!isU&&!isP)return;
+  const isU=t.id.startsWith("fb-"),isP=t.id.startsWith("tp-");if(!isU&&!isP)return;if(isU&&t.closest(".sp-card"))return;
   const box=isP?t.closest(".radd"):t.closest(".sp-card,.savew,tr,.fu,.rperson");if(e.relatedTarget&&box&&box.contains(e.relatedTarget))return;
   if(isU&&lastDown&&lastDown.closest&&lastDown.closest("[data-open]")&&box&&box.contains(lastDown))return;
   setTimeout(()=>{const x=document.getElementById(t.id);if(!x||!x.value.trim())return;if(isU)feedback(t.id.slice(3),"upd",true);else addForPerson(t.id.slice(3),true)},0)});
