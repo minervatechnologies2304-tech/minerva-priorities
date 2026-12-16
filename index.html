@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#003660">
 <meta name="color-scheme" content="light dark">
-<title>Minerva Priorities · v72</title>
+<title>Minerva Priorities · v73</title>
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1101,7 +1101,7 @@ table.ptab tr.pr.absrow{opacity:.55}table.ptab tr.pr.absrow:hover{opacity:.85}
 <script>document.documentElement.classList.add("spl");setTimeout(function(){var s=document.getElementById("splash");if(s){void s.offsetWidth;s.classList.add("in")}},30)</script>
 <header>
   <div class="wrap bar">
-    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v72</small></div></div>
+    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v73</small></div></div>
     <nav class="tabs" role="tablist">
       <button data-tab="run" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z"/></svg>Run meeting</button>
       <button data-tab="meet" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>All tasks</button>
@@ -1643,7 +1643,7 @@ function addUpdate(id,text,date){const t=find(id);if(!t||!String(text).trim())re
 /* ================= views ================= */
 const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
 const TABS=["run","meet","att","away","board","sum","done","set"];
-function pagePos(){const r=S.run||{};return TABS.indexOf(S.tab)*1000+(S.tab==="run"?(["follow","today","wrap"].indexOf(r.stage)+1)*100+(r.by!=="person"&&r.stage==="follow"?(r.pq||1)*10:0):0)+(S.tab==="away"?(S.aw||0)*10:0)}
+function pagePos(){const r=S.run||{};return TABS.indexOf(S.tab)*1000+(S.tab==="run"?(["follow","today","up","wrap"].indexOf(r.stage)+1)*100+(r.by!=="person"&&r.stage==="follow"?(r.pq||1)*10:0):0)+(S.tab==="away"?(S.aw||0)*10:0)}
 let lastPos=null;
 const FSEL=".row[data-id],tr.pr[data-id],.card[data-id],.fu[data-fid],.rperson[data-person],.ritem,.group,.quad[data-prio],.kpi,.pq,.step,.awchip[data-aw],.u,.staff li";
 function fkey(el,seen){let k;
@@ -1715,7 +1715,7 @@ function renderNow(){
   const hd=document.querySelector("header");if(hd&&(pageChange||!render.hh)){const hh=hd.offsetHeight+"px";if(hh!==render.hh){render.hh=hh;document.documentElement.style.setProperty("--hh",hh)}}
   if(aid){const el=document.getElementById(aid);if(el){el.focus({preventScroll:true});try{if(s0!=null)el.setSelectionRange(s0,s1)}catch(e){}}}
 }
-function counts(list){const tk=todayKey();return {open:list.length,over:list.filter(isOver).length,today:list.filter(t=>t.target===tk).length,stale:list.filter(t=>staleDays(t)>=2).length,seen:list.filter(seenToday).length}}
+function counts(list){const tk=todayKey();return {open:list.length,over:list.filter(isOver).length,today:list.filter(t=>t.target===tk).length,stale:list.filter(t=>staleDays(t)>=2).length,seen:list.filter(seenToday).length,todo:list.filter(t=>!seenToday(t)&&!(t.target&&t.target>tk)).length,later:list.filter(t=>t.target&&t.target>tk).length}}
 function matchQ(t,q){if(!q)return true;q=q.toLowerCase();return [t.title,t.partner,t.endUser,t.country,t.bdm,(t.owners||[]).join(" "),(t.updates||[]).map(u=>u.text).join(" ")].join(" ").toLowerCase().includes(q)}
 function sortTasks(a,b){return (a.prio-b.prio)||((isOver(b)?1:0)-(isOver(a)?1:0))||String(a.target||"9999").localeCompare(String(b.target||"9999"))||byName(a.title,b.title)}
 function renderMeet(){
@@ -1727,7 +1727,8 @@ function renderMeet(){
       <button class="kpi bad" data-quick="over" aria-pressed="${S.quick==="over"}"><b>${c.over}</b><span>Overdue</span></button>
       <button class="kpi warn" data-quick="today" aria-pressed="${S.quick==="today"}"><b>${c.today}</b><span>Due today</span></button>
       <button class="kpi warn" data-quick="stale" aria-pressed="${S.quick==="stale"}"><b>${c.stale}</b><span>No update 2+ days</span></button>
-      <button class="kpi ok" data-quick="todo" aria-pressed="${S.quick==="todo"}"><b>${c.open-c.seen}</b><span>Still to discuss</span></button>
+      <button class="kpi ok" data-quick="todo" aria-pressed="${S.quick==="todo"}"><b>${c.todo}</b><span>Still to discuss</span></button>
+      <button class="kpi" data-quick="later" aria-pressed="${S.quick==="later"}"><b>${c.later}</b><span>Not yet due</span></button>
     </div></div>`;
   if(!D.tasks.length)return h+`<div class="empty"><h2>No tasks yet</h2><p>Import your current Excel sheet to bring everything across, or add the first task.</p>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn" data-act="goimport">${IC.up}Import the Excel sheet</button><button class="btn ghost" data-act="new">${IC.plus}New task</button></div></div>`;
@@ -1742,7 +1743,7 @@ function renderMeet(){
   h+=`<div class="people" role="group" aria-label="Go through one person at a time"><button class="chip all" data-focus="" aria-pressed="${!S.focus}">Everyone</button>${ppl.map(p=>`<button class="chip" data-focus="${esc(p)}" aria-pressed="${S.focus===p}">${av(p)}${esc(p)}<span class="n${staffOpen[p].o?" bad":""}">${staffOpen[p].n}</span></button>`).join("")}</div>`;
   let list=all.filter(t=>matchQ(t,S.q));
   if(S.focus)list=list.filter(t=>ownersOf(t).includes(S.focus));
-  if(S.quick==="over")list=list.filter(isOver);else if(S.quick==="today")list=list.filter(t=>t.target===tk);else if(S.quick==="stale")list=list.filter(t=>staleDays(t)>=2);else if(S.quick==="todo")list=list.filter(t=>!seenToday(t));
+  if(S.quick==="over")list=list.filter(isOver);else if(S.quick==="today")list=list.filter(t=>t.target===tk);else if(S.quick==="stale")list=list.filter(t=>staleDays(t)>=2);else if(S.quick==="todo")list=list.filter(t=>!seenToday(t)&&!(t.target&&t.target>tk));else if(S.quick==="later")list=list.filter(t=>t.target&&t.target>tk);
   if(S.focus){const mine=all.filter(t=>ownersOf(t).includes(S.focus)),ov=mine.filter(isOver).length,i=ppl.indexOf(S.focus);
     h+=`<div class="focushead">${av(S.focus)}<div style="flex:1"><h2>${esc(S.focus)}</h2><p>${mine.length} open · ${ov} overdue · ${mine.filter(seenToday).length} discussed today</p></div>
       <button class="btn ghost sm" data-act="fprev" ${i<=0?"disabled":""}>‹ ${i>0?esc(ppl[i-1]):""}</button><button class="btn sm" data-act="fnext" ${i<0||i>=ppl.length-1?"disabled":""}>${i<ppl.length-1?esc(ppl[i+1]):""} ›</button></div>`}
@@ -1843,7 +1844,7 @@ function renderSet(){
 
 /* ================= help: guide + ask a question ================= */
 const HELP=[
- {q:"How do I run the morning meeting?",k:"run meeting start morning steps present how use",a:"Use the Run meeting tab. It goes in two steps: pending tasks, then today's round of names. Finish with Meeting adjourned.",s:["Open the Run meeting tab, share your screen and click Present for full screen.","Step 1, Pending priorities: go through Do now, Schedule, Delegate, then Later. For each task type the update and press Enter, or tick ✓ if it's done.","Step 2, Today's priorities: go down the names and ask \"Anything needed from your side?\". Type it and press Enter, or click Nothing today.","Finish: click Meeting adjourned. The card shows what you got through and has Copy minutes."],go:{tab:"run",stage:"follow"}},
+ {q:"How do I run the morning meeting?",k:"run meeting start morning steps present how use",a:"Use the Run meeting tab. It goes in three steps: pending tasks, today's round of names, then tasks not yet due. Finish with Meeting adjourned.",s:["Open the Run meeting tab, share your screen and click Present for full screen.","Step 1, Pending priorities: go through Do now, Schedule, Delegate, then Later. For each task type the update and press Enter, or tick ✓ if it's done.","Step 2, Today's priorities: go down the names and ask \"Anything needed from your side?\". Type it and press Enter, or click Nothing today.","Step 3, Not yet due: look over the tasks with a later target date and add an update if there's news.","Finish: click Meeting adjourned. The card shows what you got through and has Copy minutes."],go:{tab:"run",stage:"follow"}},
  {q:"How do I add an update to a task?",k:"update note feedback progress comment write log add",a:"Type it in the task's update box and press Enter. It's saved with today's date.",s:["In Run meeting, find the task's \"Add update…\" box.","Type what the person says and press Enter.","The row turns green and the update shows under Latest update. Outside the meeting, open the task with ✏ and use the Updates box."],go:{tab:"run",stage:"follow"}},
  {q:"Nothing has changed on a task, what do I do?",k:"no change same nothing skip unchanged",a:"Press Enter in the empty update box. It's marked \"No change\" and counted as dealt with.",s:["Click into the task's \"Add update…\" box.","Leave it empty and press Enter."]},
  {q:"How do I mark a task as done?",k:"done complete completed finish finished tick close closed",a:"Click the ✓ button on the task. It moves to the Completed tab.",s:["Click ✓ at the right of the task (Run meeting or All tasks).","It moves to Completed. Changed your mind? Click Undo at the bottom straight away, or Reopen it from the Completed tab."]},
@@ -2081,11 +2082,12 @@ function renderRun(){
   const fp=followPeople(), allF=D.tasks.filter(inFollow), fDone=allF.filter(handled).length;
   const byP=R.by!=="person";
   const allP=pendAll().filter(t=>!absOnly(t)),pDisc=allP.filter(pDiscussed).length,tdy=todayAll();
-  const steps=byP?[["follow","1","Pending priorities",`${pDisc} of ${allP.length} dealt with`],["today","2","Today's priorities",`${roundPeople().filter(asked).length} of ${roundPeople().length} asked`]]:[["follow","1","Follow up yesterday",`${fDone} of ${allF.length} done`],["today","2","Today's priorities",`${m.added.length} new`]];
+  const steps=byP?[["follow","1","Pending priorities",`${pDisc} of ${allP.length} dealt with`],["today","2","Today's priorities",`${roundPeople().filter(asked).length} of ${roundPeople().length} asked`],upStep()]:[["follow","1","Follow up yesterday",`${fDone} of ${allF.length} done`],["today","2","Today's priorities",`${m.added.length} new`],upStep()];
   let h=`<div class="runhead"><div><div class="eyebrow">Morning meeting</div><div class="mdrow"><h1 class="mdate">${esc(new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}</h1>${aclock()}</div>${clockHtml()}${mlenHtml()}${(()=>{const a=attStats(tk);return a.n?`<button class="attpill${a.unmarked===a.n?" none":""}" data-act="attopen" title="Mark who is at the meeting">${a.unmarked===a.n?"Take attendance":`${a.here} of ${a.n} here${a.abs?` · ${a.abs} absent`:""}${a.unmarked?` · ${a.unmarked} not marked`:""}`}</button>`:""})()}</div>
     <div class="steps">${steps.map(([k,n,l,sub],i)=>`<button class="step${R.stage===k?" on":""}" data-stage="${k}"><span class="sn">${n}</span><span><b>${l}</b><small>${sub}</small></span></button>${i<steps.length-1?'<span class="sarr">›</span>':""}`).join("")}</div></div>`;
   if(awOn(tk).length)h+=awTodayBox();
   if(R.stage==="wrap")R.stage="today";
+  if(R.stage==="up")return h+renderUpcoming();
   if(byP)return h+(R.stage==="today"?renderTodayShared():renderPrioRun());
   const people=R.stage==="follow"?fp:todayPeople();
   if(!people.length)return h+`<div class="empty"><h2>${R.stage==="follow"?"Nothing to follow up":"No one on the team yet"}</h2><p>${R.stage==="follow"?"There are no open tasks from before today.":"Add people in Data & settings."}</p>${R.stage==="follow"?`<button class="btn" data-stage="today" style="margin-top:10px">Go to today's priorities ›</button>`:""}</div>`;
@@ -2118,7 +2120,21 @@ const absOnly=t=>{const o=ownersOf(t).filter(n=>n&&n!=="Unassigned");return o.le
 const pDone=t=>pDiscussed(t)||absOnly(t);
 const isToday=t=>M().added.includes(t.id);
 /* A task opened or answered in today's meeting stays on today's list, even if its target date was just moved later. */
-function pendAll(){const tk=todayKey(),m=M(),k=m.keep||[];return D.tasks.filter(t=>!isToday(t)&&(t.start||"")<=tk&&t.status!=="done"&&(!waiting(t)||k.includes(t.id)||(m.f[t.id]&&m.f[t.id]!=="done")))}
+function pendAll(){const tk=todayKey(),m=M(),k=m.keep||[],up=m.up||[];return D.tasks.filter(t=>!isToday(t)&&(t.start||"")<=tk&&t.status!=="done"&&(!waiting(t)||(!up.includes(t.id)&&(k.includes(t.id)||(m.f[t.id]&&m.f[t.id]!=="done")))))}
+/* Step 3, Not yet due: open tasks with a target date after today. Talking about one here keeps it here, it doesn't move into Pending. */
+function markKeep(id){const m=M(),k=S.tab==="run"&&S.run&&S.run.stage==="up"?"up":"keep";m[k]=m[k]||[];if(!m[k].includes(id))m[k].push(id)}
+function upTasks(){const ids=new Set(pendAll().map(t=>t.id));return D.tasks.filter(t=>t.status!=="done"&&!isToday(t)&&waiting(t)&&!ids.has(t.id)).sort((a,b)=>String(a.target).localeCompare(String(b.target))||(a.prio-b.prio)||byName(a.title,b.title))}
+function upStep(){const l=upTasks();return ["up","3","Not yet due",`${l.filter(pDiscussed).length} of ${l.length} looked at`]}
+function renderUpcoming(){const R=S.run,list=upTasks(),L=lists(),disc=list.filter(pDiscussed).length;
+  let h=`<div class="phead"><span class="qbig" style="background:var(--p3)"></span><div style="flex:1;min-width:0"><h2>Not yet due</h2><p>${list.length?`${disc} of ${list.length} looked at · open tasks with a target date after today. Add an update if there's news, or leave them for later.`:"Nothing with a later target date."}</p></div>
+    <button class="btn ghost sm" data-stage="today">‹ Today's priorities</button>${isView()?"":adjBtn("sm")}</div>`;
+  h+=`<datalist id="dl-partner">${L.partner.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`;
+  if(!list.length)return h+`<div class="empty"><h2>Nothing coming up</h2><p>No open tasks have a target date after today.</p></div>`;
+  curOpen=list.some(t=>t.id===R.open)?R.open:((list.find(t=>!pDiscussed(t))||{}).id||null);
+  h+=`<div class="panel scroll ptwrap" style="--pc:var(--p3)"><table class="t ptab"><thead><tr><th>Task</th><th>Owner</th><th>Status</th><th>Due</th><th>Latest update</th><th>Today's update</th><th></th></tr></thead><tbody>${list.map(t=>prow(t)).join("")}</tbody></table></div>
+    ${list.length>1?`<p class="ptkeys">Click a task to open it, or use <kbd>↑</kbd> <kbd>↓</kbd> to move between tasks. Enter saves an update, and the next task opens.</p>`:""}
+    <div class="pfoot"><button class="btn ghost sm" data-stage="today">‹ Today's priorities</button>${isView()?"":adjBtn("sm")}</div>`;
+  return h}
 function todayAll(){const tk=todayKey();return D.tasks.filter(t=>isToday(t)&&t.status!=="done")}
 const prioSort=(a,b)=>((a.status==="done")-(b.status==="done"))||((isOver(b)?1:0)-(isOver(a)?1:0))||String(a.target||"9999").localeCompare(String(b.target||"9999"))||byName(ownersOf(a)[0],ownersOf(b)[0]);
 function prioTasks(p){const l=pendAll().filter(t=>t.prio===p).sort(prioSort);return [...l.filter(t=>!absOnly(t)),...l.filter(absOnly)]}
@@ -2128,7 +2144,7 @@ let lastSpot=null;
 function spDraft(id){const t=find(id);if(!t)return null;S.run.drafts=S.run.drafts||{};return S.run.drafts[id]||(S.run.drafts[id]={id,text:"",open:false,target:t.target||"",from:fromsOf(t),owners:(t.owners||[]).slice(),prio:t.prio})}
 function spDirty(d){const t=d&&find(d.id);if(!t)return false;return (d.target||"")!==(t.target||"")||d.from.join(", ")!==fromsOf(t).join(", ")||JSON.stringify(d.owners)!==JSON.stringify(t.owners||[])||d.prio!==t.prio}
 function spApply(id){const d=S.run&&S.run.drafts&&S.run.drafts[id],t=find(id);if(!d||!t)return false;const ch=spDirty(d);
-  if(ch){t.target=d.target||"";if(d.from.length)t.from=d.from.join(", ");else delete t.from;if(d.owners.length)t.owners=d.owners.slice();t.prio=d.prio;const m=M();m.keep=m.keep||[];if(!m.keep.includes(id))m.keep.push(id)}
+  if(ch){t.target=d.target||"";if(d.from.length)t.from=d.from.join(", ");else delete t.from;if(d.owners.length)t.owners=d.owners.slice();t.prio=d.prio;markKeep(id)}
   delete S.run.drafts[id];return ch}
 function spCommit(id){const t=find(id);if(!t)return;const ta=document.getElementById("fb-"+id),d=S.run.drafts&&S.run.drafts[id];
   const text=(ta?ta.value:(d&&d.text)||"").trim();meetStart();const m=M(),prev=JSON.parse(JSON.stringify(t)),prevO=m.f[id];
@@ -2199,7 +2215,7 @@ function nextPerson(from){const all=[...view.querySelectorAll(".rperson")];const
 function renderTodayShared(){
   const R=S.run,tk0=todayKey(),ppl=roundPeople().map((n,i)=>[n,i]).sort((a,b)=>((isLater(a[0])||attAbsent(tk0,a[0])?1:0)-(isLater(b[0])||attAbsent(tk0,b[0])?1:0))||a[1]-b[1]).map(x=>x[0]),done=ppl.filter(asked).length,left=pendAll().filter(t=>!pDone(t)).length,tk=todayKey();
   let h=`<div class="phead"><span class="qbig" style="background:var(--accent)"></span><div style="flex:1;min-width:0"><h2>Today's priorities</h2><p>${done} of ${ppl.length} asked · type the priority and press <b>Enter</b> · empty <b>Enter</b> = next person · <b>Shift + Enter</b> = nothing today${left?` · <b style="color:var(--warn)">${left} pending still not dealt with</b>`:""}</p></div>
-    <button class="btn ghost sm" data-stage="follow">‹ Pending</button>${isView()?"":adjBtn("sm"+(done===ppl.length&&ppl.length?" glow":""))}</div>`;
+    <button class="btn ghost sm" data-stage="follow">‹ Pending</button><button class="btn sm" data-stage="up">Next: not yet due ›</button>${isView()?"":adjBtn("sm"+(done===ppl.length&&ppl.length?" glow":""))}</div>`;
   if(M().adj)h+=`<div class="adjban"><span class="adot">${IC_ADJ}</span><b>Meeting adjourned at ${esc(adjT(M()))}${M().st?" · "+esc(durTxt(meetMin(M()))):""}</b><span>Today's priorities are set.</span><span style="margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-act="copymin">Copy minutes</button><button class="btn ghost sm" data-act="mailmin">Open in email</button>${isView()?"":`<button class="link xs" data-act="unadjourn">Reopen meeting</button>`}</span></div>`;
   if(!ppl.length)return h+`<div class="empty"><p>No team yet. Add people in Data &amp; settings.</p></div>`;
   const rowH=(n,i)=>{const items=addedFor(n),none=saidNone(n),aw=awOn(tk).filter(a=>a.person===n);
@@ -2221,7 +2237,7 @@ function renderTodayShared(){
   const dps=depts();
   h+=fromDL("dl-from");
   h+=`${dps.length?`<div class="rgroup"><b>Departments</b><span>A priority for the whole department</span></div><div class="round dround">${dps.map((n,i)=>rowH(n,"d"+i)).join("")}</div><div class="rgroup"><b>People</b><span>Anything needed from your side?</span></div>`:""}<div class="round">${(()=>{let ab=false;return ppl.map((n,i)=>{let pre="";if(!ab&&attAbsent(tk,n)&&!addedFor(n).length&&!saidNone(n)){ab=true;const na=ppl.filter(x=>attAbsent(tk,x)&&!addedFor(x).length&&!saidNone(x)).length;pre=`<div class="rabsh">Absent today (${na}) · skipped, their tasks wait for the next meeting</div>`}return pre+rowH(n,i)}).join("")})()}</div>
-    <div class="pfoot"><button class="btn ghost sm" data-stage="follow">‹ Pending</button>${isView()?"":adjBtn("sm")}</div>`;
+    <div class="pfoot"><button class="btn ghost sm" data-stage="follow">‹ Pending</button><button class="btn sm" data-stage="up">Next: not yet due ›</button>${isView()?"":adjBtn("sm")}</div>`;
   return h;
 }
 function resolveFrom(v,owner){v=String(v||"").replace(/\s+/g," ").trim();if(!v)return "";const all=[...depts(),...[...new Set(D.staff)].filter(x=>x&&x!=="Unassigned")].filter(x=>Array.isArray(owner)?!owner.includes(x):x!==owner),lv=v.toLowerCase();
@@ -2309,7 +2325,7 @@ function fu(t){
       <span class="push"><span class="hint">Push date:</span>${[["+1d",1],["+3d",3],["+1w",5]].map(([l,k])=>`<button data-act="fb-push" data-n="${k}" data-id="${t.id}">${l}</button>`).join("")}</span></div></div>`}
   </article>`;
 }
-function feedback(id,kind,stay){meetStart();if(S.run)S.run.spot=stay?id:null;
+function feedback(id,kind,stay){meetStart();if(S.run)S.run.spot=stay?id:null;if(S.tab==="run"&&S.run&&S.run.stage==="up")markKeep(id);
   if(!stay&&S.run&&id===curOpen){const rows=[...view.querySelectorAll("table.ptab tr.pr[data-id]")],i=rows.findIndex(r=>r.dataset.id===id);if(i>=0){const nx=rows.slice(i+1).concat(rows.slice(0,i)).find(r=>!r.classList.contains("handled")&&!r.classList.contains("absrow")&&r.dataset.id!==id);S.run.open=nx?nx.dataset.id:id}}
   const t=find(id);if(!t)return;const inp=document.getElementById("fb-"+id), text=inp?inp.value.trim():"";const m=M();const prev=JSON.parse(JSON.stringify(t)), prevO=m.f[id];
   if(kind==="upd"&&!text){toast("Type the feedback first, or choose No change.");inp&&inp.focus();return}
@@ -2545,7 +2561,7 @@ view.addEventListener("click",e=>{
   const sf=e.target.closest("[data-sfocus]");if(sf){S.tab="meet";S.focus=sf.dataset.sfocus;S.quick=sf.dataset.squick||null;S.anim=true;render();window.scrollTo({top:0});return}
   const th=e.target.closest("button[data-theme]");if(th){const v=th.dataset.theme;try{v==="auto"?localStorage.removeItem("minerva-tracker:theme"):localStorage.setItem("minerva-tracker:theme",v)}catch(_){}applyTheme();render();return}
   const op=e.target.closest("[data-open]");if(op){const id=op.dataset.open,card=op.closest(".sp-card,tr.pr");
-    if(card&&S.run&&S.edit==null){const ta=document.getElementById("fb-"+id),typed=ta?ta.value.trim():"";S.run.spot=id;S.run.open=id;{const m=M();m.keep=m.keep||[];if(!m.keep.includes(id))m.keep.push(id)}
+    if(card&&S.run&&S.edit==null){const ta=document.getElementById("fb-"+id),typed=ta?ta.value.trim():"";S.run.spot=id;S.run.open=id;markKeep(id);
       openTask(id,true);if(S.edit){S.edit.spot=id;S.edit.u0=(S.edit.t.updates||[]).length;if(typed){S.edit.newU=typed;S.edit.carried=true;renderDrawer()}}return}
     openTask(id);return}
   const b=e.target.closest("[data-act]");
@@ -2665,7 +2681,7 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="/"){e.preventDefault();const q=document.getElementById("q");q&&q.focus()}
   else if(/^[1-8]$/.test(e.key)){const t=TABS[+e.key-1];if(t&&t!==S.tab){S.tab=t;S.anim=true;S.vt=true;render();window.scrollTo({top:0})}}
   else if((e.key==="ArrowRight"||e.key==="ArrowLeft")&&S.tab==="run"){e.preventDefault();
-    const b=view.querySelector(e.key==="ArrowRight"?'.phead [data-act=rnext],.phead [data-act=pnext],.phead .btn[data-stage="today"]':'.phead [data-act=rprev],.phead [data-act=pprev],.phead .btn[data-stage="follow"]');
+    const b=view.querySelector(e.key==="ArrowRight"?'.phead [data-act=rnext],.phead [data-act=pnext],.phead .btn[data-stage]:not(.ghost)':'.phead [data-act=rprev],.phead [data-act=pprev],.phead .btn.ghost[data-stage]');
     if(b&&!b.disabled)b.click();else if(e.key==="ArrowLeft"&&S.run.stage==="follow"&&S.run.by!=="person"&&(S.run.pq||1)===1)return}
   else if((e.key==="ArrowRight"||e.key==="ArrowLeft")&&S.tab==="meet"){const ppl=[...new Set(open().flatMap(ownersOf))].sort(byName);if(!ppl.length)return;const i=S.focus?ppl.indexOf(S.focus):-1;const j=e.key==="ArrowRight"?i+1:i-1;S.focus=j<0?null:ppl[Math.min(j,ppl.length-1)];S.anim=true;render()}
 });
