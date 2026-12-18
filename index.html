@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#003660">
 <meta name="color-scheme" content="light dark">
-<title>Minerva Priorities · v74</title>
+<title>Minerva Priorities · v75</title>
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1101,7 +1101,7 @@ table.ptab tr.pr.absrow{opacity:.55}table.ptab tr.pr.absrow:hover{opacity:.85}
 <script>document.documentElement.classList.add("spl");setTimeout(function(){var s=document.getElementById("splash");if(s){void s.offsetWidth;s.classList.add("in")}},30)</script>
 <header>
   <div class="wrap bar">
-    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v74</small></div></div>
+    <div class="brand"><img src="logo-white.png" alt="Minerva"><span class="div"></span><div><b>Priorities</b><small id="hsub">Morning meeting tracker · v75</small></div></div>
     <nav class="tabs" role="tablist">
       <button data-tab="run" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16l13-8z"/></svg>Run meeting</button>
       <button data-tab="meet" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>All tasks</button>
@@ -2872,5 +2872,106 @@ window.__D=()=>D;
 if(/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded||S.edit)return;reloaded=true;location.reload()})}).catch(()=>{}));
 })();
 </script>
+<script>window.XMAS_CFG={key:"minerva-priorities",bar:"header",logo:"header .brand img",btnAfter:"header .brand img"}</script>
+<!-- ===== Christmas theme: on from 1 Dec to 6 Jan; the snowflake button turns it off or on ===== -->
+<style>
+.xm-lights{position:absolute;left:0;right:0;bottom:-9px;height:18px;pointer-events:none;z-index:30;overflow:visible}
+.xm-lights svg{display:block;width:100%;height:18px;overflow:visible}
+.xm-lights .w{fill:none;stroke:#2B3A2E;stroke-width:1.3;opacity:.75}
+.xm-lights circle{animation:xmTw 2.4s ease-in-out infinite}
+.xm-lights .r{fill:#E5413B;color:#E5413B}.xm-lights .g{fill:#2FA35B;color:#2FA35B}.xm-lights .y{fill:#F5C33B;color:#F5C33B}.xm-lights .b{fill:#3BA8E5;color:#3BA8E5}
+.xm-lights .cap{fill:#5B6660;animation:none}
+@keyframes xmTw{0%,100%{opacity:1;filter:drop-shadow(0 0 3px currentColor)}50%{opacity:.45;filter:none}}
+.xm-hat{position:absolute;width:30px;height:26px;pointer-events:none;z-index:31;transform:rotate(-18deg);transform-origin:70% 90%}
+#xm-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
+#xmBtn,:is(#tabs,header) #xmBtn{flex:0 0 auto;width:24px;height:24px;min-height:0;padding:0;margin:0 0 0 2px;border-radius:50%;border:0;display:inline-grid;place-items:center;font-size:13px;line-height:1;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;opacity:.85}
+#xmBtn:hover{opacity:1}
+html:not([data-theme="dark"]) #tabs #xmBtn{background:rgba(0,0,0,.06);color:#2B6CB0}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #tabs #xmBtn{background:rgba(255,255,255,.16);color:#fff}}
+#xmBtn:not(.xm-on){opacity:.5}
+html[data-theme="dark"] #tabs #xmBtn{background:rgba(255,255,255,.16);color:#fff}
+@media (prefers-reduced-motion:reduce){.xm-lights circle{animation:none}}
+@media print{.xm-lights,.xm-hat,#xm-snow{display:none!important}}
+</style>
+<script>
+(function(){
+  const CFG=window.XMAS_CFG||{};
+  const KEY=(CFG.key||"app")+":xmas";
+  const d=new Date(),m=d.getMonth(),day=d.getDate();
+  const season=(m===11)||(m===0&&day<=6);
+  if(!season)return;
+  let on;try{on=localStorage.getItem(KEY)!=="off"}catch(e){on=true}
+  let snowRaf=0,els=[];
+  const NS="http://www.w3.org/2000/svg";
+
+  function lights(bar){
+    const box=document.createElement("div");box.className="xm-lights";box.setAttribute("aria-hidden","true");
+    const draw=()=>{
+      const w=bar.clientWidth||window.innerWidth,step=w<600?30:38,n=Math.max(4,Math.round(w/step)),seg=w/n,cols=["r","g","y","b"];
+      let path=`M0 2`,bulbs="";
+      for(let i=0;i<n;i++){const x0=i*seg,xm=x0+seg/2,x1=x0+seg;path+=` Q${xm} 9 ${x1} 2`;
+        bulbs+=`<rect class="cap" x="${xm-1.6}" y="4.6" width="3.2" height="2.6" rx=".6"/><circle class="${cols[i%4]}" cx="${xm}" cy="10.6" r="3.6" style="animation-delay:${(i%5)*0.45}s"/>`}
+      box.innerHTML=`<svg viewBox="0 0 ${w} 18" preserveAspectRatio="none"><path class="w" d="${path}"/>${bulbs}</svg>`;
+    };
+    draw();
+    if(getComputedStyle(bar).position==="static")bar.style.position="relative";
+    bar.appendChild(box);
+    const ro=new ResizeObserver(draw);ro.observe(bar);
+    return {el:box,off:()=>ro.disconnect()};
+  }
+
+  function hat(logo){
+    const h=document.createElementNS(NS,"svg");h.setAttribute("viewBox","0 0 30 26");h.setAttribute("class","xm-hat");h.setAttribute("aria-hidden","true");
+    h.innerHTML=`<path d="M4 20 C7 9 15 2 24 5 C21 7 19 10 18.5 14 L23 20 Z" fill="#D7302A"/><path d="M10 9 C14 5 19 4 24 5 C21 6 19 8 18 10 Z" fill="#B7231E" opacity=".55"/><rect x="2" y="18.2" width="23" height="5.4" rx="2.7" fill="#fff" stroke="#E4E4E4" stroke-width=".6"/><circle cx="25" cy="5" r="3.2" fill="#fff" stroke="#E4E4E4" stroke-width=".6"/>`;
+    const par=logo.parentElement;if(getComputedStyle(par).position==="static")par.style.position="relative";
+    const place=()=>{const s=Math.max(.55,Math.min(1.05,logo.offsetHeight/26))*(CFG.hat||1);h.style.left=Math.max(logo.offsetLeft-14*s,logo.offsetLeft-(logo.getBoundingClientRect().left-1))+"px";const top=logo.getBoundingClientRect().top-par.getBoundingClientRect().top;h.style.top=(Math.max(-top+1,logo.offsetTop-21*s))+"px";
+      h.style.width=30*s+"px";h.style.height=26*s+"px";h.style.display=logo.offsetWidth?"":"none"};
+    par.appendChild(h);place();
+    const ro=new ResizeObserver(place);ro.observe(par);window.addEventListener("resize",place);
+    return {el:h,off:()=>{ro.disconnect();window.removeEventListener("resize",place)}};
+  }
+
+  function snow(){
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return null;
+    const c=document.createElement("canvas");c.id="xm-snow";c.setAttribute("aria-hidden","true");document.body.appendChild(c);
+    const x=c.getContext("2d");let W,H,dpr,fl=[];
+    const size=()=>{dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+      const n=Math.round(Math.min(55,W*H/26000));while(fl.length<n)fl.push(mk(true));fl.length=n};
+    const mk=(any)=>({x:Math.random()*W,y:any?Math.random()*H:-8,r:1.2+Math.random()*2.4,v:.25+Math.random()*.55,a:Math.random()*6.28,s:.004+Math.random()*.01,o:.55+Math.random()*.4});
+    size();window.addEventListener("resize",size);
+    let last=performance.now();
+    const tick=(t)=>{const dt=Math.min(3,(t-last)/16.7);last=t;x.clearRect(0,0,W,H);
+      for(const f of fl){f.y+=f.v*dt;f.a+=f.s*dt;f.x+=Math.sin(f.a)*.35*dt;if(f.y>H+8){Object.assign(f,mk(false))}
+        x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fillStyle=`rgba(255,255,255,${f.o})`;x.fill();
+        x.lineWidth=.8;x.strokeStyle=`rgba(110,145,185,${f.o*.6})`;x.stroke()}
+      snowRaf=requestAnimationFrame(tick)};
+    const vis=()=>{cancelAnimationFrame(snowRaf);if(!document.hidden){last=performance.now();snowRaf=requestAnimationFrame(tick)}};
+    document.addEventListener("visibilitychange",vis);vis();
+    return {el:c,off:()=>{cancelAnimationFrame(snowRaf);document.removeEventListener("visibilitychange",vis);window.removeEventListener("resize",size)}};
+  }
+
+  function start(){
+    stop();
+    const bar=document.querySelector(CFG.bar),logo=document.querySelector(CFG.logo);
+    if(bar)els.push(lights(bar));
+    if(logo)els.push(hat(logo));
+    const s=snow();if(s)els.push(s);
+  }
+  function stop(){els.forEach(e=>{e.off();e.el.remove()});els=[]}
+
+  function button(){
+    const ref=document.querySelector(CFG.btnAfter);if(!ref)return;
+    const b=document.createElement("button");b.type="button";b.className="xm-btn";b.id="xmBtn";
+    b.title="Christmas theme on or off";b.setAttribute("aria-label","Christmas theme");b.textContent="❄";
+    const sync=()=>{b.classList.toggle("xm-on",on);b.setAttribute("aria-pressed",String(on))};
+    b.onclick=()=>{on=!on;try{localStorage.setItem(KEY,on?"on":"off")}catch(e){};on?start():stop();sync()};
+    ref.after(b);sync();
+  }
+
+  const go=()=>{button();if(on)start()};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else setTimeout(go,0);
+})();
+</script>
+
 </body>
 </html>
